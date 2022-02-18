@@ -82,9 +82,7 @@ int main(int argc, char **argv)
 	double min_lat = std::numeric_limits<double>::max(),
 	       max_lat = std::numeric_limits<double>::lowest(),
 	       min_lon = std::numeric_limits<double>::max(),
-	       max_lon = std::numeric_limits<double>::lowest(),
-	       min_ele = std::numeric_limits<double>::max(),
-	       max_ele = std::numeric_limits<double>::lowest();
+	       max_lon = std::numeric_limits<double>::lowest();
 	std::cout << "\t\tlet overlays = {\n"
 	             "\t\t\t'OpenSnowMap': L.tileLayer('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png', {minZoom: 9, maxZoom: 18, attribution: 'Ski tiles courtesy of <a href=\"https://opensnowmap.org/\">OpenSnowMap</a>'}),\n";
 	if(gpx.child("wpt"))
@@ -108,6 +106,8 @@ int main(int argc, char **argv)
 	unsigned int i = 0;
 	for(const pugi::xml_node &trk : gpx.children("trk"))
 	{
+		double min_ele = std::numeric_limits<double>::max(),
+		       max_ele = std::numeric_limits<double>::lowest();
 		const std::string track_name = trk.child("name") ? escape_quote(trk.child_value("name")) : std::string{"unnamed track "} + std::to_string(i);
 		double trk_distance = 0.0, trk_climb = 0.0, trk_descent = 0.0;
 		std::vector<std::tuple<std::chrono::time_point<std::chrono::system_clock>, double>> elevation;
@@ -203,6 +203,8 @@ int main(int argc, char **argv)
 	i = 0;
 	for(const pugi::xml_node &rte : gpx.children("rte"))
 	{
+		double min_ele = std::numeric_limits<double>::max(),
+		       max_ele = std::numeric_limits<double>::lowest();
 		const std::string rte_name = rte.child("name") ? escape_quote(rte.child_value("name")) : std::string{"unnamed route "} + std::to_string(i);
 		double rte_distance = 0.0, rte_climb = 0.0, rte_descent = 0.0, prev_lat = NAN, prev_lon = NAN, prev_ele = NAN;
 		std::cout << "\t\t\t'" << rte_name << "': L.polyline([" << std::setprecision(7);
@@ -231,7 +233,12 @@ int main(int argc, char **argv)
 				prev_ele = ele;
 			}
 		}
-		std::cout << "], {color: '" << colors[i++ % colors.size()] << "'}).bindPopup('<b>" << rte_name << "</b><br>Distance: " << rte_distance << "mi<br>Elevation: " << static_cast<int>(min_ele) << '-' << static_cast<int>(max_ele) << "ft<br>Climb: " << static_cast<int>(rte_climb) << "ft<br>Descent: " << static_cast<int>(rte_descent) << "ft').addTo(map),\n";
+		std::cout << "], {color: '" << colors[i++ % colors.size()] << "'}).bindPopup('<b>" << rte_name << "</b><br>Distance: " << rte_distance << "mi";
+		if(min_ele < max_ele)
+		{
+			std::cout << "<br>Elevation: " << static_cast<int>(min_ele) << '-' << static_cast<int>(max_ele) << "ft<br>Climb: " << static_cast<int>(rte_climb) << "ft<br>Descent: " << static_cast<int>(rte_descent) << "ft";
+		}
+		std::cout << "').addTo(map),\n";
 	}
 	std::cout << "\t\t};\n"
 	             "\t\tmap.fitBounds([[" << std::setprecision(7) << min_lat << ',' << min_lon << "],[" << max_lat << ',' << max_lon << "]]);\n"
