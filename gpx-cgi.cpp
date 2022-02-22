@@ -111,6 +111,8 @@ int main(int argc, char **argv)
 		const std::string track_name = trk.child("name") ? escape_quote(trk.child_value("name")) : std::string{"unnamed track "} + std::to_string(i);
 		double trk_distance = 0.0, trk_climb = 0.0, trk_descent = 0.0;
 		std::vector<std::tuple<std::chrono::time_point<std::chrono::system_clock>, double>> elevation;
+		std::vector<std::tuple<std::chrono::time_point<std::chrono::system_clock>, double>> distance;
+		//TODO: reserve vectors
 		std::chrono::time_point<std::chrono::system_clock> start_time = std::chrono::time_point<std::chrono::system_clock>::max(), end_time = std::chrono::time_point<std::chrono::system_clock>::min();
 		std::cout << "\t\t\t'" << track_name << "': L.polyline([" << std::setprecision(7);
 		for(const pugi::xml_node &trkseg : trk.children("trkseg"))
@@ -154,6 +156,7 @@ int main(int argc, char **argv)
 					{
 						elevation.emplace_back(tp, ele);
 					}
+					distance.emplace_back(tp, trkseg_distance);
 				}
 			}
 			trk_distance += trkseg_distance;
@@ -168,12 +171,25 @@ int main(int argc, char **argv)
 			          << "<br>End Time: " << date::format("%a %F %T", date::floor<std::chrono::seconds>(end_time))
 			          << "<br>Duration: " << date::format("%T", date::floor<std::chrono::seconds>(end_time - start_time));
 		}
-		std::cout << "<br>Distance: " << std::setprecision(1) << trk_distance << " mi'); ";
+		if(distance.empty())
+		{
+			std::cout << "<br>Distance: " << std::setprecision(1) << trk_distance << " mi'); ";
+		}
+		else
+		{
+			std::cout << "'); let dist_details = document.createElement('details'); dist_details.innerHTML = '<summary>Distance: " << std::setprecision(1) << trk_distance << " mi</summary>'; container.appendChild(dist_details);"
+			          << "let dist_canvas = document.createElement('canvas'); dist_canvas.setAttribute('width', '450'); dist_canvas.setAttribute('height', '450'); dist_details.appendChild(dist_canvas); layer.addEventListener('popupopen', function() {new Chart(dist_canvas, {type: 'scatter', options: {legend: {display: false}, datasets: {scatter: {showLine: true, pointRadius: 0}}}, data: {datasets: [{data: [" << std::setprecision(2);
+			for(const auto & [time, dist] : distance)
+			{
+				const unsigned long seconds = std::chrono::duration_cast<std::chrono::seconds>(time - start_time).count();
+				std::cout << "{x: " << seconds << ", y: " << dist << "},";
+			}
+			std::cout << "]}]}});});";
+		}
 		if(min_ele <= max_ele)
 		{
 			std::cout << "let ele_details = document.createElement('details'); ele_details.innerHTML = '<summary>Elevation: " << std::setprecision(0) << min_ele << '-' << max_ele << " ft</summary>'; container.appendChild(ele_details);"
-			          << "let ele_canvas = document.createElement('canvas'); ele_canvas.setAttribute('width', '450'); ele_canvas.setAttribute('height', '450'); ele_details.appendChild(ele_canvas); layer.addEventListener('popupopen', function() {new Chart(ele_canvas, {type: 'scatter', options: {legend: {display: false}, datasets: {scatter: {showLine: true, pointRadius: 0}}}, data: {datasets: [{data: [";
-			std::cout << std::setprecision(2);
+			          << "let ele_canvas = document.createElement('canvas'); ele_canvas.setAttribute('width', '450'); ele_canvas.setAttribute('height', '450'); ele_details.appendChild(ele_canvas); layer.addEventListener('popupopen', function() {new Chart(ele_canvas, {type: 'scatter', options: {legend: {display: false}, datasets: {scatter: {showLine: true, pointRadius: 0}}}, data: {datasets: [{data: [" << std::setprecision(2);
 			for(const auto & [time, ele] : elevation)
 			{
 				const unsigned long seconds = std::chrono::duration_cast<std::chrono::seconds>(time - start_time).count();
@@ -233,7 +249,7 @@ int main(int argc, char **argv)
 				prev_ele = ele;
 			}
 		}
-		std::cout << "], {color: '" << colors[i++ % colors.size()] << "'}).bindPopup('<b>" << rte_name << "</b><br>Distance: " << rte_distance << "mi";
+		std::cout << "], {color: '" << colors[i++ % colors.size()] << "'}).bindPopup('<b>" << rte_name << "</b><br>Distance: " << std::setprecision(1) << rte_distance << "mi";
 		if(min_ele < max_ele)
 		{
 			std::cout << "<br>Elevation: " << static_cast<int>(min_ele) << '-' << static_cast<int>(max_ele) << "ft<br>Climb: " << static_cast<int>(rte_climb) << "ft<br>Descent: " << static_cast<int>(rte_descent) << "ft";
