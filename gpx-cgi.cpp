@@ -117,7 +117,7 @@ int main(int argc, char **argv)
 		std::cout << "\t\t\t'" << track_name << "': L.polyline([" << std::setprecision(7);
 		for(const pugi::xml_node &trkseg : trk.children("trkseg"))
 		{
-			double prev_lat = NAN, prev_lon = NAN, trkseg_distance = 0.0, prev_ele = NAN, trkseg_climb = 0.0, trkseg_descent = 0.0;
+			double prev_lat = NAN, prev_lon = NAN, prev_ele = NAN, trkseg_climb = 0.0, trkseg_descent = 0.0;
 			std::cout << '[';
 			for(const pugi::xml_node &trkpt : trkseg.children("trkpt"))
 			{
@@ -128,7 +128,7 @@ int main(int argc, char **argv)
 				max_lat = std::max(max_lat, lat);
 				min_lon = std::min(min_lon, lon);
 				max_lon = std::max(max_lon, lon);
-				trkseg_distance += isfinite(prev_lat) && isfinite(prev_lon) ? lat_lon_dist(prev_lat, prev_lon, lat, lon) : 0.0;
+				trk_distance += isfinite(prev_lat) && isfinite(prev_lon) ? lat_lon_dist(prev_lat, prev_lon, lat, lon) : 0.0;
 				prev_lat = lat;
 				prev_lon = lon;
 				double ele = NAN;
@@ -156,10 +156,9 @@ int main(int argc, char **argv)
 					{
 						elevation.emplace_back(tp, ele);
 					}
-					distance.emplace_back(tp, trkseg_distance);
+					distance.emplace_back(tp, trk_distance);
 				}
 			}
-			trk_distance += trkseg_distance;
 			trk_climb += trkseg_climb;
 			trk_descent += trkseg_descent;
 			std::cout << "],";
