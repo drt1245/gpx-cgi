@@ -1,5 +1,5 @@
-//Copyright 2021, Damon Tarry
-//SPDX-License-Identifier: MIT
+//Copyright 2022, Damon Tarry
+//SPDX-License-Identifier: 0BSD
 
 #include <iostream>
 #include <algorithm>
