@@ -12,6 +12,7 @@
 #include <date/date.h>
 #include <string.h>
 #include <math.h>
+#include <filesystem>
 
 static std::string escape_quote(std::string s)
 {
@@ -54,7 +55,7 @@ int main(int argc, char **argv)
 	             "\t<meta charset='utf-8'>\n"
 	             "\t<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no' />\n"
 	             "\t<title>" << title << "</title>\n"
-	             "\t<link rel='icon' href=\"data:image/svg+xml,%3C%3Fxml version='1.0' encoding='iso-8859-1'%3F%3E%3C!DOCTYPE svg PUBLIC '-//W3C//DTD SVG 1.1//EN' 'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'%3E%3Csvg version='1.1' id='Capa_1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' viewBox='0 0 474.33 474.33' style='enable-background:new 0 0 474.33 474.33;' xml:space='preserve'%3E%3Cpath d='M466.83,96.539H291.64L189.221,26.838c-0.001-0.001-0.003-0.001-0.004-0.002c-0.281-0.191-0.579-0.358-0.885-0.51 c-0.057-0.028-0.114-0.056-0.171-0.082c-0.604-0.281-1.249-0.483-1.927-0.595c-0.074-0.012-0.148-0.024-0.223-0.034 c-0.331-0.045-0.666-0.076-1.01-0.076H7.5c-4.143,0-7.5,3.358-7.5,7.5v337.253c0,4.142,3.357,7.5,7.5,7.5h175.191l102.418,69.701 c1.244,0.847,2.715,1.3,4.22,1.3H466.83c4.143,0,7.5-3.358,7.5-7.5V104.039C474.33,99.897,470.973,96.539,466.83,96.539z M459.33,433.792H291.639l-102.418-69.701c-1.244-0.847-2.715-1.3-4.22-1.3H15V40.538h162.501v258.752c0,4.142,3.357,7.5,7.5,7.5 s7.5-3.358,7.5-7.5V47.215l89.097,60.635v262.442c0,4.142,3.357,7.5,7.5,7.5s7.5-3.358,7.5-7.5V111.539H459.33V433.792z M95.776,104.039c-19.606,0-35.5,15.894-35.5,35.5c0,19.606,27.734,88.751,35.5,88.751c7.256,0,35.5-69.145,35.5-88.751 C131.277,119.933,115.383,104.039,95.776,104.039z M95.776,159.3c-10.914,0-19.761-8.847-19.761-19.761 c0-10.913,8.847-19.761,19.761-19.761s19.761,8.847,19.761,19.761C115.537,150.453,106.69,159.3,95.776,159.3z'/%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3C/svg%3E%0A\" type='image/svg+xml' />"
+	             "\t<link rel='icon' href=\"data:image/svg+xml,%3C%3Fxml version='1.0' encoding='iso-8859-1'%3F%3E%3C!DOCTYPE svg PUBLIC '-//W3C//DTD SVG 1.1//EN' 'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'%3E%3Csvg version='1.1' id='Capa_1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' viewBox='0 0 474.33 474.33' style='enable-background:new 0 0 474.33 474.33;' xml:space='preserve'%3E%3Cpath d='M466.83,96.539H291.64L189.221,26.838c-0.001-0.001-0.003-0.001-0.004-0.002c-0.281-0.191-0.579-0.358-0.885-0.51 c-0.057-0.028-0.114-0.056-0.171-0.082c-0.604-0.281-1.249-0.483-1.927-0.595c-0.074-0.012-0.148-0.024-0.223-0.034 c-0.331-0.045-0.666-0.076-1.01-0.076H7.5c-4.143,0-7.5,3.358-7.5,7.5v337.253c0,4.142,3.357,7.5,7.5,7.5h175.191l102.418,69.701 c1.244,0.847,2.715,1.3,4.22,1.3H466.83c4.143,0,7.5-3.358,7.5-7.5V104.039C474.33,99.897,470.973,96.539,466.83,96.539z M459.33,433.792H291.639l-102.418-69.701c-1.244-0.847-2.715-1.3-4.22-1.3H15V40.538h162.501v258.752c0,4.142,3.357,7.5,7.5,7.5 s7.5-3.358,7.5-7.5V47.215l89.097,60.635v262.442c0,4.142,3.357,7.5,7.5,7.5s7.5-3.358,7.5-7.5V111.539H459.33V433.792z M95.776,104.039c-19.606,0-35.5,15.894-35.5,35.5c0,19.606,27.734,88.751,35.5,88.751c7.256,0,35.5-69.145,35.5-88.751 C131.277,119.933,115.383,104.039,95.776,104.039z M95.776,159.3c-10.914,0-19.761-8.847-19.761-19.761 c0-10.913,8.847-19.761,19.761-19.761s19.761,8.847,19.761,19.761C115.537,150.453,106.69,159.3,95.776,159.3z'/%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3Cg%3E%3C/g%3E%3C/svg%3E%0A\" type='image/svg+xml' />\n"
 	             "\t<link rel='stylesheet' href='/javascript/leaflet/leaflet.css'>\n"
 	             "\t<script src='/javascript/leaflet/leaflet.min.js'></script>\n"
 	             "\t<script src='/javascript/chart.js/Chart.min.js'></script>\n"
@@ -103,7 +104,8 @@ int main(int argc, char **argv)
 	}
 	std::chrono::time_point<std::chrono::system_clock> tp;
 	auto parser = date::parse("%FT%TZ", tp);
-	constexpr std::array<const char *, 12> colors = {"red", "maroon", "yellow", "olive", "lime", "green", "aqua", "teal", "blue", "navy", "fuchsia", "purple"};
+	constexpr std::array<const char *, 16> colors = {"red", "maroon", "yellow", "olive", "lime", "green", "aqua", "teal", "blue", "navy", "fuchsia", "purple", "crimson", "rosybrown", "powderblue", "gold"};
+	unsigned int color_i = 0;
 	unsigned int i = 0;
 	for(const pugi::xml_node &trk : gpx.children("trk"))
 	{
@@ -164,7 +166,7 @@ int main(int argc, char **argv)
 			trk_descent += trkseg_descent;
 			std::cout << "],";
 		}
-		std::cout << "], {color: '" << colors[i++ % colors.size()] << "'}).bindPopup(function(layer) {let container = document.createElement('div'); container.insertAdjacentHTML('beforeend', '<b>" << track_name << "</b>";
+		std::cout << "], {color: '" << colors[color_i++ % colors.size()] << "'}).bindPopup(function(layer) {let container = document.createElement('div'); container.insertAdjacentHTML('beforeend', '<b>" << track_name << "</b>";
 		if(start_time <= end_time)
 		{
 			std::cout << "<br>Start Time: " << date::format("%a %F %T", date::floor<std::chrono::seconds>(start_time))
@@ -249,12 +251,21 @@ int main(int argc, char **argv)
 				prev_ele = ele;
 			}
 		}
-		std::cout << "], {color: '" << colors[i++ % colors.size()] << "'}).bindPopup('<b>" << rte_name << "</b><br>Distance: " << std::setprecision(1) << rte_distance << "mi";
+		std::cout << "], {color: '" << colors[color_i++ % colors.size()] << "'}).bindPopup('<b>" << rte_name << "</b><br>Distance: " << std::setprecision(1) << rte_distance << "mi";
 		if(min_ele < max_ele)
 		{
 			std::cout << "<br>Elevation: " << static_cast<int>(min_ele) << '-' << static_cast<int>(max_ele) << "ft<br>Climb: " << static_cast<int>(rte_climb) << "ft<br>Descent: " << static_cast<int>(rte_descent) << "ft";
 		}
 		std::cout << "').addTo(map),\n";
+	}
+	if(pugi::xml_document overlays_xml; overlays_xml.load_file("overlays/overlays.xml").status == pugi::xml_parse_status::status_ok)
+	{
+		const pugi::xml_node &overlays = overlays_xml.document_element();
+		std::cout << std::setprecision(7);
+		for(const pugi::xml_node &overlay : overlays.children("overlay"))
+		{
+			std::cout << "\t\t\t'Overlay: " << overlay.child_value() << "': L.imageOverlay('overlays/" << overlay.attribute("filename").as_string() << "', [[" << overlay.attribute("lat1").as_double() << ", " << overlay.attribute("lng1").as_double() << "],[" << overlay.attribute("lat2").as_double() << ", " << overlay.attribute("lng2").as_double() << "]], {opacity: 0.5}).addTo(map),\n";
+		}
 	}
 	std::cout << "\t\t};\n"
 	             "\t\tmap.fitBounds([[" << std::setprecision(7) << min_lat << ',' << min_lon << "],[" << max_lat << ',' << max_lon << "]]);\n"
