@@ -94,7 +94,9 @@ int main(int argc, char **argv)
 		{
 			const double lat = wpt.attribute("lat").as_double();
 			const double lon = wpt.attribute("lon").as_double();
-			std::cout << "\t\t\t\tL.marker([" << lat << ',' << lon << "]).bindPopup('<b>" << (wpt.child("name") ? escape_quote(wpt.child_value("name")) : std::string{"unnamed waypoint"}) << "</b>'),\n";
+			const std::string wpt_name = wpt.child("name") ? escape_quote(wpt.child_value("name")) : std::string{"unnamed waypoint"};
+			const std::string wpt_desc = wpt.child("desc") ? std::string{"<br>"} + escape_quote(wpt.child_value("desc")) : std::string{};
+			std::cout << "\t\t\t\tL.marker([" << lat << ',' << lon << "]).bindPopup('<b>" << wpt_name << "</b>" << wpt_desc << "'),\n";
 			min_lat = std::min(min_lat, lat);
 			max_lat = std::max(max_lat, lat);
 			min_lon = std::min(min_lon, lon);
