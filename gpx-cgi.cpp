@@ -20,7 +20,7 @@ static std::string escape_quote(std::string s)
 	{
 		if(*it == '\'' || *it == '\\')
 		{
-			it = s.insert(it, '\\') + 2;
+			it = s.insert(it, '\\') + 1;
 		}
 	}
 	return s;
