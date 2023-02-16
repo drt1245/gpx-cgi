@@ -22,21 +22,13 @@ static std::string escape_quote(std::string s)
 		{
 			it = s.insert(it, '\\') + 1;
 		}
-	}
-	return s;
-}
-
-static std::string escape_desc(std::string s)
-{
-	for(auto it = s.begin(); it != s.end(); ++it)
-	{
-		if(*it == '\n' || *it == '\r')
+		else if(*it == '\n' || *it == '\r')
 		{
 			it = s.insert(it, {'<', 'b', 'r'}) + 3;
 			*it = '>';
 		}
 	}
-	return escape_quote(s);
+	return s;
 }
 
 static double lat_lon_dist(const double lat1, const double lon1, const double lat2, const double lon2)
@@ -108,7 +100,7 @@ int main(int argc, char **argv)
 			const double lat = wpt.attribute("lat").as_double();
 			const double lon = wpt.attribute("lon").as_double();
 			const std::string wpt_name = wpt.child("name") ? escape_quote(wpt.child_value("name")) : std::string{"unnamed waypoint"};
-			const std::string wpt_desc = wpt.child("desc") ? std::string{"<br>"} + escape_desc(wpt.child_value("desc")) : std::string{};
+			const std::string wpt_desc = wpt.child("desc") ? std::string{"<br>"} + escape_quote(wpt.child_value("desc")) : std::string{};
 			const std::string wpt_link = wpt.child("link") ? std::string{"<a href=\""} + wpt.child_value("link") + std::string{"\">"} + wpt_name + std::string{"</a>"} : std::string{};
 			std::cout << "\t\t\t\tL.marker([" << lat << ',' << lon << "]).bindPopup('<b>" << (wpt_link.empty() ? wpt_name : wpt_link) << "</b>" << wpt_desc << "'),\n";
 			min_lat = std::min(min_lat, lat);
