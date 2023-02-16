@@ -31,6 +31,13 @@ static std::string escape_quote(std::string s)
 	return s;
 }
 
+static std::string tolower(std::string s)
+{
+	for(char &c : s)
+		c = tolower(c);
+	return s;
+}
+
 static double lat_lon_dist(const double lat1, const double lon1, const double lat2, const double lon2)
 {
 	const double d_lat = (lat2 - lat1)*M_PI/180.0;
@@ -43,9 +50,14 @@ static double lat_lon_dist(const double lat1, const double lon1, const double la
 int main(int argc, char **argv)
 {
 	pugi::xml_document doc;
-	if(argc != 2 || !doc.load_file(argv[1]))
+	if(argc != 2)
 	{
-		std::cout << "error loading GPX file\n";
+		std::cout << "No GPX file specified\n";
+		return 1;
+	}
+	if(pugi::xml_parse_result parse_result = doc.load_file(argv[1]); !parse_result)
+	{
+		std::cout << "error loading GPX file: " << parse_result.description() << '\n';
 		return 1;
 	}
 	const pugi::xml_node &gpx = doc.child("gpx");
@@ -64,6 +76,9 @@ int main(int argc, char **argv)
 	             "\t<link rel='stylesheet' href='/javascript/leaflet/leaflet.css'>\n"
 	             "\t<script src='/javascript/leaflet/leaflet.min.js'></script>\n"
 	             "\t<script src='/javascript/chart.js/Chart.min.js'></script>\n"
+	             "\t<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/css/all.min.css'>\n"
+	             "\t<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/leaflet-extra-markers/1.2.1/css/leaflet.extra-markers.min.css'>\n"
+	             "\t<script src='https://cdnjs.cloudflare.com/ajax/libs/leaflet-extra-markers/1.2.1/js/leaflet.extra-markers.min.js'></script>\n"
 	             "\t<style>\n"
 	             "\t\t#map {height: calc(100vh - 16px);}\n"
 	             "\t</style>\n"
@@ -102,7 +117,8 @@ int main(int argc, char **argv)
 			const std::string wpt_name = wpt.child("name") ? escape_quote(wpt.child_value("name")) : std::string{"unnamed waypoint"};
 			const std::string wpt_desc = wpt.child("desc") ? std::string{"<br>"} + escape_quote(wpt.child_value("desc")) : std::string{};
 			const std::string wpt_link = wpt.child("link") ? std::string{"<a href=\""} + wpt.child_value("link") + std::string{"\">"} + wpt_name + std::string{"</a>"} : std::string{};
-			std::cout << "\t\t\t\tL.marker([" << lat << ',' << lon << "]).bindPopup('<b>" << (wpt_link.empty() ? wpt_name : wpt_link) << "</b>" << wpt_desc << "'),\n";
+			const std::string wpt_sym = wpt.child("sym") ? std::string{", {icon: L.ExtraMarkers.icon({icon: 'fa-"} + tolower(wpt.child_value("sym")) + "', prefix: 'fa', markerColor: 'blue'})}" : std::string{};
+			std::cout << "\t\t\t\tL.marker([" << lat << ',' << lon << "]" << wpt_sym << ").bindPopup('<b>" << (wpt_link.empty() ? wpt_name : wpt_link) << "</b>" << wpt_desc << "'),\n";
 			min_lat = std::min(min_lat, lat);
 			max_lat = std::max(max_lat, lat);
 			min_lon = std::min(min_lon, lon);
