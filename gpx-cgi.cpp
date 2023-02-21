@@ -145,7 +145,7 @@ int main(int argc, char **argv)
 	}
 	std::chrono::time_point<std::chrono::system_clock> tp;
 	auto parser = date::parse("%FT%TZ", tp);
-	constexpr std::array<const char *, 16> colors = {"red", "maroon", "yellow", "olive", "lime", "green", "aqua", "teal", "blue", "navy", "fuchsia", "purple", "crimson", "rosybrown", "powderblue", "gold"};
+	constexpr std::array<const char *, 15> colors = {"red", "maroon", "yellow", "olive", "lime", "green", "aqua", "teal", "blue", "navy", "fuchsia", "purple", "crimson", "rosybrown", "gold"};
 	unsigned int color_i = 0;
 	unsigned int i = 0;
 	for(const pugi::xml_node &trk : gpx.children("trk"))
