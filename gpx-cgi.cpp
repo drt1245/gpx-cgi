@@ -47,6 +47,24 @@ static double lat_lon_dist(const double lat1, const double lon1, const double la
 	return 3958.8*c; //miles
 }
 
+struct format_links
+{
+	const pugi::xml_node &parent;
+	const std::string &parent_name;
+};
+
+static std::ostream& operator<<(std::ostream &os, const format_links &fm)
+{
+	for(const pugi::xml_node &link : fm.parent.children("link"))
+	{
+		if(const char * const href = link.attribute("href").value(); href)
+		{
+			os << "<br><a href=\"" << href << "\">" << (link.child("text") ? link.child_value("text") : fm.parent_name) << "</a>";
+		}
+	}
+	return os;
+}
+
 int main(int argc, char **argv)
 {
 	pugi::xml_document doc;
@@ -116,9 +134,8 @@ int main(int argc, char **argv)
 			const double lon = wpt.attribute("lon").as_double();
 			const std::string wpt_name = wpt.child("name") ? escape_quote(wpt.child_value("name")) : std::string{"unnamed waypoint"};
 			const std::string wpt_desc = wpt.child("desc") ? std::string{"<br>"} + escape_quote(wpt.child_value("desc")) : std::string{};
-			const std::string wpt_link = wpt.child("link") ? std::string{"<a href=\""} + wpt.child_value("link") + std::string{"\">"} + wpt_name + std::string{"</a>"} : std::string{};
 			const std::string wpt_sym = wpt.child("sym") ? std::string{", {icon: L.ExtraMarkers.icon({icon: 'fa-"} + tolower(wpt.child_value("sym")) + "', prefix: 'fa', markerColor: 'blue'})}" : std::string{};
-			std::cout << "\t\t\t\tL.marker([" << lat << ',' << lon << "]" << wpt_sym << ").bindPopup('<b>" << (wpt_link.empty() ? wpt_name : wpt_link) << "</b>" << wpt_desc << "'),\n";
+			std::cout << "\t\t\t\tL.marker([" << lat << ',' << lon << "]" << wpt_sym << ").bindPopup('<b>" << wpt_name << "</b>" << format_links{wpt, wpt_name} << wpt_desc << "'),\n";
 			min_lat = std::min(min_lat, lat);
 			max_lat = std::max(max_lat, lat);
 			min_lon = std::min(min_lon, lon);
@@ -135,14 +152,13 @@ int main(int argc, char **argv)
 	{
 		double min_ele = std::numeric_limits<double>::max(),
 		       max_ele = std::numeric_limits<double>::lowest();
-		const std::string track_name = trk.child("name") ? escape_quote(trk.child_value("name")) : std::string{"unnamed track "} + std::to_string(i);
-		const std::string track_link = trk.child("link") ? std::string{"<a href=\""} + trk.child_value("link") + std::string{"\">"} + track_name + std::string{"</a>"} : std::string{};
+		const std::string trk_name = trk.child("name") ? escape_quote(trk.child_value("name")) : std::string{"unnamed track "} + std::to_string(i);
 		double trk_distance = 0.0, trk_climb = 0.0, trk_descent = 0.0;
 		std::vector<std::tuple<std::chrono::time_point<std::chrono::system_clock>, double>> elevation;
 		std::vector<std::tuple<std::chrono::time_point<std::chrono::system_clock>, double>> distance;
 		//TODO: reserve vectors
 		std::chrono::time_point<std::chrono::system_clock> start_time = std::chrono::time_point<std::chrono::system_clock>::max(), end_time = std::chrono::time_point<std::chrono::system_clock>::min();
-		std::cout << "\t\t\t'" << track_name << "': L.polyline([" << std::setprecision(7);
+		std::cout << "\t\t\t'" << trk_name << "': L.polyline([" << std::setprecision(7);
 		for(const pugi::xml_node &trkseg : trk.children("trkseg"))
 		{
 			double prev_lat = NAN, prev_lon = NAN, prev_ele = NAN, trkseg_climb = 0.0, trkseg_descent = 0.0;
@@ -191,7 +207,7 @@ int main(int argc, char **argv)
 			trk_descent += trkseg_descent;
 			std::cout << "],";
 		}
-		std::cout << "], {color: '" << colors[color_i++ % colors.size()] << "'}).bindPopup(function(layer) {let container = document.createElement('div'); container.insertAdjacentHTML('beforeend', '<b>" << (track_link.empty() ? track_name : track_link) << "</b>";
+		std::cout << "], {color: '" << colors[color_i++ % colors.size()] << "'}).bindPopup(function(layer) {let container = document.createElement('div'); container.insertAdjacentHTML('beforeend', '<b>" << trk_name << "</b>" << format_links{trk, trk_name};
 		if(start_time <= end_time)
 		{
 			std::cout << "<br>Start Time: " << date::format("%a %F %T", date::floor<std::chrono::seconds>(start_time))
@@ -276,7 +292,7 @@ int main(int argc, char **argv)
 				prev_ele = ele;
 			}
 		}
-		std::cout << "], {color: '" << colors[color_i++ % colors.size()] << "'}).bindPopup('<b>" << rte_name << "</b><br>Distance: " << std::setprecision(1) << rte_distance << "mi";
+		std::cout << "], {color: '" << colors[color_i++ % colors.size()] << "'}).bindPopup('<b>" << rte_name << "</b>" << format_links{rte, rte_name} <<"<br>Distance: " << std::setprecision(1) << rte_distance << "mi";
 		if(min_ele < max_ele)
 		{
 			std::cout << "<br>Elevation: " << static_cast<int>(min_ele) << '-' << static_cast<int>(max_ele) << "ft<br>Climb: " << static_cast<int>(rte_climb) << "ft<br>Descent: " << static_cast<int>(rte_descent) << "ft";
