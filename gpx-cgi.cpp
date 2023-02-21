@@ -136,6 +136,7 @@ int main(int argc, char **argv)
 		double min_ele = std::numeric_limits<double>::max(),
 		       max_ele = std::numeric_limits<double>::lowest();
 		const std::string track_name = trk.child("name") ? escape_quote(trk.child_value("name")) : std::string{"unnamed track "} + std::to_string(i);
+		const std::string track_link = trk.child("link") ? std::string{"<a href=\""} + trk.child_value("link") + std::string{"\">"} + track_name + std::string{"</a>"} : std::string{};
 		double trk_distance = 0.0, trk_climb = 0.0, trk_descent = 0.0;
 		std::vector<std::tuple<std::chrono::time_point<std::chrono::system_clock>, double>> elevation;
 		std::vector<std::tuple<std::chrono::time_point<std::chrono::system_clock>, double>> distance;
@@ -190,7 +191,7 @@ int main(int argc, char **argv)
 			trk_descent += trkseg_descent;
 			std::cout << "],";
 		}
-		std::cout << "], {color: '" << colors[color_i++ % colors.size()] << "'}).bindPopup(function(layer) {let container = document.createElement('div'); container.insertAdjacentHTML('beforeend', '<b>" << track_name << "</b>";
+		std::cout << "], {color: '" << colors[color_i++ % colors.size()] << "'}).bindPopup(function(layer) {let container = document.createElement('div'); container.insertAdjacentHTML('beforeend', '<b>" << (track_link.empty() ? track_name : track_link) << "</b>";
 		if(start_time <= end_time)
 		{
 			std::cout << "<br>Start Time: " << date::format("%a %F %T", date::floor<std::chrono::seconds>(start_time))
