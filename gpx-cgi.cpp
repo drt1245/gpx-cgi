@@ -34,7 +34,16 @@ static std::string escape_quote(std::string s)
 static std::string tolower(std::string s)
 {
 	for(char &c : s)
-		c = tolower(c);
+	{
+		if(c == ' ')
+		{
+			c = '-';
+		}
+		else
+		{
+			c = tolower(c);
+		}
+	}
 	return s;
 }
 
