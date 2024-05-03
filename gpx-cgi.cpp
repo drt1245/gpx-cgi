@@ -237,6 +237,23 @@ int main(int argc, char **argv)
 				std::cout << "{x: " << seconds << ", y: " << dist << "},";
 			}
 			std::cout << "]}]}});});";
+
+			std::cout << "let speed_details = document.createElement('details'); speed_details.innerHTML = '<summary>Speed: " << std::setprecision(1) << (trk_distance * 3600.0 / std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count()) << " mph</summary>'; container.appendChild(speed_details);"
+			          << "let speed_canvas = document.createElement('canvas'); speed_canvas.setAttribute('width', '450'); speed_canvas.setAttribute('height', '450'); speed_details.appendChild(speed_canvas); layer.addEventListener('popupopen', function() {new Chart(speed_canvas, {type: 'scatter', options: {legend: {display: false}, datasets: {scatter: {showLine: true, pointRadius: 0}}}, data: {datasets: [{data: [" << std::setprecision(2);
+			unsigned long prev_ms;
+			double prev_dist = NAN;
+			for(const auto & [time, dist] : distance)
+			{
+				const unsigned long ms = std::chrono::duration_cast<std::chrono::milliseconds>(time - start_time).count();
+				if(isfinite(prev_dist))
+				{
+					const double speed = (dist - prev_dist) * 3600000.0 / (ms - prev_ms);
+					std::cout << "{x: " << ms << ", y: " << speed << "},";
+				}
+				prev_ms = ms;
+				prev_dist = dist;
+			}
+			std::cout << "]}]}});});";
 		}
 		if(min_ele <= max_ele)
 		{
