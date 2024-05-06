@@ -6,13 +6,18 @@
 #include <limits>
 #include <array>
 #include <vector>
+#include <map>
 #include <iomanip>
+#include <format>
 #include <sstream>
 #include <pugixml.hpp>
 #include <date/date.h>
 #include <string.h>
 #include <math.h>
 #include <filesystem>
+
+#define CPPHTTPLIB_OPENSSL_SUPPORT
+#include "httplib.h"
 
 static std::string escape_quote(std::string s)
 {
@@ -74,8 +79,41 @@ static std::ostream& operator<<(std::ostream &os, const format_links &fm)
 	return os;
 }
 
+//get QUERY_STRING environment variable and parse into map
+static std::map<std::string, std::string> cgi_query_string()
+{
+	std::map<std::string, std::string> retval;
+	//TODO: this is a naive parsing of the QUERY_STRING, and does not handle escaping or anything like that
+	//NOTE: this is not thread safe, since it operates on the value returned by getenv()
+	char * query_string = getenv("QUERY_STRING");
+	if(!query_string)
+	{
+		return retval;
+	}
+	for(query_string = strtok(query_string, "&"); query_string != nullptr; query_string = strtok(nullptr, "&"))
+	{
+		char * separator = query_string;
+		while(*separator != '=' && *separator != '\0')
+		{
+			++separator;
+		}
+		if(*separator == '\0')
+		{
+			retval[query_string] = "";
+		}
+		else
+		{
+			*separator = '\0';
+			retval[query_string] = separator + 1;
+			std::cerr << query_string << " = " << separator + 1 << std::endl;
+		}
+	}
+	return retval;
+}
+
 int main(int argc, char **argv)
 {
+	const auto query_string = cgi_query_string();
 	pugi::xml_document doc;
 	if(argc != 2)
 	{
@@ -149,6 +187,41 @@ int main(int argc, char **argv)
 			max_lat = std::max(max_lat, lat);
 			min_lon = std::min(min_lon, lon);
 			max_lon = std::max(max_lon, lon);
+		}
+		if(const auto it = query_string.find("inreach"); it != query_string.end() && !it->second.empty())
+		{
+			httplib::Client hc{"https://share.garmin.com"};
+			auto response = hc.Get(std::format("/Feed/Share/{}", it->second));
+			pugi::xml_document inreach_xml;
+			if(inreach_xml.load_string(response->body.c_str()))
+			{
+				const pugi::xml_node &kml = inreach_xml.child("kml");
+				const pugi::xml_node &kml_doc = kml.child("Document");
+				const pugi::xml_node &folder = kml_doc.child("Folder");
+				const pugi::xml_node &placemark = folder.child("Placemark");
+				const pugi::xml_node &extended_data = placemark.child("ExtendedData");
+				std::optional<double> inreach_lat, inreach_lon;
+				std::string inreach_time;
+				for(const pugi::xml_node &data : extended_data.children("Data"))
+				{
+					if(strcmp(data.attribute("name").value(), "Latitude") == 0)
+					{
+						inreach_lat = data.child("value").text().as_double();
+					}
+					else if(strcmp(data.attribute("name").value(), "Longitude") == 0)
+					{
+						inreach_lon = data.child("value").text().as_double();
+					}
+					else if(strcmp(data.attribute("name").value(), "Time") == 0)
+					{
+						inreach_time = data.child("value").text().get();
+					}
+				}
+				if(inreach_lat && inreach_lon)
+				{
+					std::cout << "\t\t\t\tL.marker([" << *inreach_lat << ',' << *inreach_lon << "]).bindPopup('<b>Inreach " << inreach_time << "</b>'),\n";
+				}
+			}
 		}
 		std::cout << "\t\t\t]).addTo(map),\n";
 	}
